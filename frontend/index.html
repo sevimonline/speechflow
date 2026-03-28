@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SpeechFlow — Voice to Text</title>
+    <meta name="description" content="Transform voice into text with Whisper Large V3 Turbo. 99 languages, real-time transcription.">
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;0,9..40,800;1,9..40,300;1,9..40,400&family=JetBrains+Mono:wght@300;400;500;600;700&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+
+    <!-- Styles -->
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <!-- Toast Container -->
+    <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+    <!-- Navigation -->
+    <nav class="navbar" id="navbar">
+        <div class="navbar-inner">
+            <a href="#" class="navbar-logo" aria-label="SpeechFlow Home">
+                <svg class="logo-icon" viewBox="0 0 32 32" width="28" height="28" aria-hidden="true">
+                    <path d="M4 16 Q8 8, 12 16 Q16 24, 20 16 Q24 8, 28 16" stroke="url(#logoGrad)" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                    <defs>
+                        <linearGradient id="logoGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                            <stop offset="0%" stop-color="#f59e0b"/>
+                            <stop offset="100%" stop-color="#fbbf24"/>
+                        </linearGradient>
+                    </defs>
+                </svg>
+                <span class="logo-text">SpeechFlow</span>
+            </a>
+            <div class="navbar-actions">
+                <a href="https://github.com/openai/whisper" target="_blank" rel="noopener" class="nav-link" aria-label="GitHub">
+                    <i data-lucide="github" class="nav-icon"></i>
+                    <span class="nav-link-text">GitHub</span>
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <header class="hero" id="hero">
+        <div class="hero-bg">
+            <svg class="hero-waves" viewBox="0 0 1440 320" preserveAspectRatio="none" aria-hidden="true">
+                <path class="wave wave-1" d="M0,160 C320,220,420,100,720,160 C1020,220,1120,100,1440,160 L1440,320 L0,320Z" />
+                <path class="wave wave-2" d="M0,192 C360,260,460,130,760,192 C1060,260,1160,130,1440,192 L1440,320 L0,320Z" />
+                <path class="wave wave-3" d="M0,224 C280,280,480,170,740,224 C1000,280,1200,170,1440,224 L1440,320 L0,320Z" />
+                <path class="wave wave-4" d="M0,256 C340,300,500,210,780,256 C1060,300,1220,210,1440,256 L1440,320 L0,320Z" />
+            </svg>
+            <div class="hero-particles" id="hero-particles" aria-hidden="true"></div>
+        </div>
+        <div class="hero-content">
+            <h1 class="hero-title">Transform Voice <span class="gradient-text">into Text</span></h1>
+            <p class="hero-subtitle">Powered by Whisper Large V3 Turbo — 99 languages, real-time transcription</p>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content" id="main-content">
+        <div class="workspace">
+            <!-- Mode Tabs -->
+            <div class="mode-tabs" role="tablist" aria-label="Input mode">
+                <button class="mode-tab active" role="tab" aria-selected="true" aria-controls="panel-upload" id="tab-upload" data-mode="upload">
+                    <i data-lucide="upload-cloud"></i>
+                    <span>Upload File</span>
+                </button>
+                <button class="mode-tab" role="tab" aria-selected="false" aria-controls="panel-record" id="tab-record" data-mode="record">
+                    <i data-lucide="mic"></i>
+                    <span>Live Record</span>
+                </button>
+            </div>
+
+            <div class="workspace-grid">
+                <!-- Left Column: Input + Settings -->
+                <div class="workspace-left">
+                    <!-- Upload Panel -->
+                    <div class="tab-panel active" id="panel-upload" role="tabpanel" aria-labelledby="tab-upload">
+                        <div class="upload-zone" id="upload-zone" role="button" tabindex="0" aria-label="Drop audio file here or click to browse">
+                            <input type="file" id="file-input" accept=".mp3,.wav,.m4a,.ogg,.flac,.webm" hidden aria-hidden="true">
+                            <div class="upload-idle" id="upload-idle">
+                                <div class="upload-icon-wrapper">
+                                    <i data-lucide="upload-cloud" class="upload-icon"></i>
+                                </div>
+                                <p class="upload-title">Drop your audio file here</p>
+                                <p class="upload-hint">or click to browse</p>
+                                <div class="upload-formats">
+                                    <span class="format-badge">MP3</span>
+                                    <span class="format-badge">WAV</span>
+                                    <span class="format-badge">M4A</span>
+                                    <span class="format-badge">OGG</span>
+                                    <span class="format-badge">FLAC</span>
+                                    <span class="format-badge">WEBM</span>
+                                </div>
+                            </div>
+                            <div class="upload-preview" id="upload-preview" hidden>
+                                <div class="file-info">
+                                    <i data-lucide="file-audio" class="file-icon"></i>
+                                    <div class="file-details">
+                                        <p class="file-name" id="file-name"></p>
+                                        <p class="file-meta" id="file-meta"></p>
+                                    </div>
+                                    <button class="file-remove" id="file-remove" aria-label="Remove file">
+                                        <i data-lucide="x"></i>
+                                    </button>
+                                </div>
+                                <canvas class="waveform-canvas" id="waveform-canvas" aria-label="Audio waveform visualization"></canvas>
+                                <div class="audio-player" id="audio-player">
+                                    <button class="player-btn play-btn" id="play-btn" aria-label="Play audio">
+                                        <i data-lucide="play" class="play-icon"></i>
+                                        <i data-lucide="pause" class="pause-icon" hidden></i>
+                                    </button>
+                                    <span class="player-time" id="player-current">0:00</span>
+                                    <div class="player-progress" id="player-progress" role="slider" aria-label="Audio progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                                        <div class="player-progress-bar" id="player-progress-bar"></div>
+                                    </div>
+                                    <span class="player-time" id="player-duration">0:00</span>
+                                    <div class="player-speed" id="player-speed">
+                                        <button class="speed-btn" id="speed-btn" aria-label="Playback speed">1x</button>
+                                        <div class="speed-menu" id="speed-menu" hidden>
+                                            <button class="speed-option" data-speed="0.5">0.5x</button>
+                                            <button class="speed-option" data-speed="0.75">0.75x</button>
+                                            <button class="speed-option active" data-speed="1">1x</button>
+                                            <button class="speed-option" data-speed="1.25">1.25x</button>
+                                            <button class="speed-option" data-speed="1.5">1.5x</button>
+                                            <button class="speed-option" data-speed="2">2x</button>
+                                        </div>
+                                    </div>
+                                    <div class="player-volume" id="player-volume-wrap">
+                                        <button class="volume-btn" id="volume-btn" aria-label="Volume">
+                                            <i data-lucide="volume-2" class="vol-on"></i>
+                                            <i data-lucide="volume-x" class="vol-off" hidden></i>
+                                        </button>
+                                        <input type="range" class="volume-slider" id="volume-slider" min="0" max="1" step="0.05" value="1" aria-label="Volume level">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Record Panel -->
+                    <div class="tab-panel" id="panel-record" role="tabpanel" aria-labelledby="tab-record" hidden>
+                        <div class="record-zone">
+                            <button class="mic-btn" id="mic-btn" aria-label="Start recording">
+                                <div class="mic-ripple" id="mic-ripple" aria-hidden="true"></div>
+                                <div class="mic-inner">
+                                    <i data-lucide="mic" class="mic-icon-idle"></i>
+                                    <i data-lucide="square" class="mic-icon-recording" hidden></i>
+                                </div>
+                            </button>
+                            <p class="record-status" id="record-status">Click to start recording</p>
+                            <p class="record-timer" id="record-timer" hidden>00:00</p>
+                            <div class="vu-meter" id="vu-meter" hidden aria-label="Audio level meter">
+                                <!-- Bars generated by JS -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Settings Panel -->
+                    <div class="settings-panel" id="settings-panel">
+                        <button class="settings-toggle" id="settings-toggle" aria-expanded="true" aria-controls="settings-body">
+                            <i data-lucide="settings"></i>
+                            <span>Settings</span>
+                            <i data-lucide="chevron-down" class="toggle-chevron"></i>
+                        </button>
+                        <div class="settings-body" id="settings-body">
+                            <!-- Language -->
+                            <div class="setting-group">
+                                <label class="setting-label" for="language-select">Language</label>
+                                <div class="language-select-wrapper">
+                                    <input type="text" class="language-search" id="language-search" placeholder="Search languages..." autocomplete="off" aria-label="Search languages">
+                                    <select class="setting-select" id="language-select" aria-label="Select language">
+                                        <option value="auto">🌐 Auto-detect</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <!-- Task -->
+                            <div class="setting-group">
+                                <label class="setting-label">Task</label>
+                                <div class="setting-toggle-group" role="radiogroup" aria-label="Transcription task">
+                                    <button class="toggle-btn active" role="radio" aria-checked="true" data-task="transcribe">Transcribe</button>
+                                    <button class="toggle-btn" role="radio" aria-checked="false" data-task="translate">Translate to English</button>
+                                </div>
+                            </div>
+                            <!-- Timestamps -->
+                            <div class="setting-group">
+                                <label class="setting-label">Timestamps</label>
+                                <div class="setting-radio-group" role="radiogroup" aria-label="Timestamp level">
+                                    <label class="radio-label">
+                                        <input type="radio" name="timestamps" value="none" class="radio-input">
+                                        <span class="radio-custom"></span>
+                                        None
+                                    </label>
+                                    <label class="radio-label">
+                                        <input type="radio" name="timestamps" value="sentences" class="radio-input" checked>
+                                        <span class="radio-custom"></span>
+                                        Sentences
+                                    </label>
+                                    <label class="radio-label">
+                                        <input type="radio" name="timestamps" value="words" class="radio-input">
+                                        <span class="radio-custom"></span>
+                                        Words
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Transcribe Button -->
+                    <button class="transcribe-btn" id="transcribe-btn" disabled aria-label="Start transcription">
+                        <i data-lucide="sparkles"></i>
+                        <span>Transcribe</span>
+                    </button>
+                </div>
+
+                <!-- Right Column: Output -->
+                <div class="workspace-right">
+                    <!-- Empty State -->
+                    <div class="output-empty" id="output-empty">
+                        <div class="empty-icon-wrapper">
+                            <i data-lucide="message-square-text" class="empty-icon"></i>
+                        </div>
+                        <p class="empty-title">Your transcription will appear here</p>
+                        <p class="empty-hint">Upload an audio file or record from your microphone to get started</p>
+                    </div>
+
+                    <!-- Loading State -->
+                    <div class="output-loading" id="output-loading" hidden>
+                        <div class="loading-spinner" aria-hidden="true">
+                            <svg viewBox="0 0 50 50" class="spinner-svg">
+                                <circle cx="25" cy="25" r="20" fill="none" stroke="url(#spinGrad)" stroke-width="3" stroke-linecap="round" stroke-dasharray="80 120">
+                                    <animateTransform attributeName="transform" type="rotate" from="0 25 25" to="360 25 25" dur="1s" repeatCount="indefinite"/>
+                                </circle>
+                                <defs>
+                                    <linearGradient id="spinGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                                        <stop offset="0%" stop-color="#f59e0b"/>
+                                        <stop offset="100%" stop-color="#fbbf24" stop-opacity="0.2"/>
+                                    </linearGradient>
+                                </defs>
+                            </svg>
+                        </div>
+                        <p class="loading-text" id="loading-text">Transcribing...</p>
+                        <div class="loading-progress">
+                            <div class="progress-bar" id="progress-bar">
+                                <div class="progress-fill" id="progress-fill"></div>
+                            </div>
+                            <span class="progress-percent" id="progress-percent">0%</span>
+                        </div>
+                    </div>
+
+                    <!-- Result State -->
+                    <div class="output-result" id="output-result" hidden>
+                        <!-- Language Badge -->
+                        <div class="result-language" id="result-language" hidden>
+                            <span class="lang-flag" id="result-lang-flag"></span>
+                            <span class="lang-name" id="result-lang-name"></span>
+                            <span class="lang-confidence" id="result-lang-confidence"></span>
+                        </div>
+
+                        <!-- Transcription Text -->
+                        <div class="result-text-wrapper">
+                            <div class="result-text" id="result-text" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Transcription result (editable)" spellcheck="true"></div>
+                        </div>
+
+                        <!-- Stats -->
+                        <div class="result-stats" id="result-stats">
+                            <div class="stat-card">
+                                <i data-lucide="clock" class="stat-icon"></i>
+                                <div class="stat-info">
+                                    <span class="stat-value" id="stat-duration">—</span>
+                                    <span class="stat-label">Duration</span>
+                                </div>
+                            </div>
+                            <div class="stat-card">
+                                <i data-lucide="type" class="stat-icon"></i>
+                                <div class="stat-info">
+                                    <span class="stat-value" id="stat-words">—</span>
+                                    <span class="stat-label">Words</span>
+                                </div>
+                            </div>
+                            <div class="stat-card">
+                                <i data-lucide="hash" class="stat-icon"></i>
+                                <div class="stat-info">
+                                    <span class="stat-value" id="stat-chars">—</span>
+                                    <span class="stat-label">Characters</span>
+                                </div>
+                            </div>
+                            <div class="stat-card">
+                                <i data-lucide="zap" class="stat-icon"></i>
+                                <div class="stat-info">
+                                    <span class="stat-value" id="stat-processing">—</span>
+                                    <span class="stat-label">Processing</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Export Buttons -->
+                        <div class="export-actions">
+                            <button class="export-btn" id="export-copy" aria-label="Copy to clipboard">
+                                <i data-lucide="clipboard-copy"></i>
+                                <span>Copy</span>
+                            </button>
+                            <button class="export-btn" id="export-txt" aria-label="Download as TXT">
+                                <i data-lucide="file-text"></i>
+                                <span>.txt</span>
+                            </button>
+                            <button class="export-btn" id="export-srt" aria-label="Download as SRT">
+                                <i data-lucide="subtitles"></i>
+                                <span>.srt</span>
+                            </button>
+                            <button class="export-btn" id="export-vtt" aria-label="Download as VTT">
+                                <i data-lucide="captions"></i>
+                                <span>.vtt</span>
+                            </button>
+                            <button class="export-btn" id="export-json" aria-label="Download as JSON">
+                                <i data-lucide="braces"></i>
+                                <span>.json</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-inner">
+            <div class="footer-wave" aria-hidden="true">
+                <svg viewBox="0 0 200 20" preserveAspectRatio="none">
+                    <path class="footer-wave-path" d="M0,10 Q25,5 50,10 Q75,15 100,10 Q125,5 150,10 Q175,15 200,10" fill="none" stroke="rgba(245,158,11,0.2)" stroke-width="1"/>
+                </svg>
+            </div>
+            <p class="footer-text">Built with <strong>Whisper Large V3 Turbo</strong> by OpenAI</p>
+            <p class="footer-powered">Powered by FastAPI + Transformers</p>
+            <div class="footer-links">
+                <a href="https://github.com/openai/whisper" target="_blank" rel="noopener">GitHub</a>
+                <span class="footer-dot">·</span>
+                <a href="https://huggingface.co/openai/whisper-large-v3-turbo" target="_blank" rel="noopener">Model</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Hidden audio element -->
+    <audio id="audio-element" preload="auto"></audio>
+
+    <!-- Scripts -->
+    <script src="js/ui.js"></script>
+    <script src="js/recorder.js"></script>
+    <script src="js/uploader.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
